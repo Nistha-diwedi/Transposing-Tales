@@ -1,0 +1,21 @@
+name = "transposing-tales-proxy"
+main = "worker.js"
+compatibility_date = "2024-11-06"
+
+[vars]
+# Lock the proxy to your site so others can't borrow your keys.
+# Set this to your GitHub Pages origin, e.g. "https://nistha-diwedi.github.io".
+# Use "*" only for local testing — it allows any website to call your proxy.
+ALLOWED_ORIGIN = "*"
+
+# Your Firebase Realtime Database URL (this is NOT a secret — just a URL).
+# The Worker forwards /db/* requests here so the browser never needs the Firebase key.
+FIREBASE_DB_URL = "https://transposing-tales-1eb88-default-rtdb.firebaseio.com"
+
+# NOTE: The actual API keys are NOT stored here. They are encrypted secrets:
+#   npx wrangler secret put GEMINI_API_KEY
+#   npx wrangler secret put YOUTUBE_API_KEY
+#
+# To lock the database down (admin access via the Worker so rules can be `false`):
+#   npx wrangler secret put GCP_SERVICE_ACCOUNT   <- paste the service-account JSON
+# See README.md → "Lock down the database".

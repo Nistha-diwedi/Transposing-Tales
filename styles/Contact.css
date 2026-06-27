@@ -1,0 +1,195 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
+:root {
+	--brand-50:  #EEF2FF;
+	--brand-100: #E0E7FF;
+	--brand-400: #818CF8;
+	--brand-500: #6366F1;
+	--brand-600: #4F46E5;
+	--brand-700: #4338CA;
+	--grad: linear-gradient(135deg, #6366F1 0%, #8B5CF6 50%, #A855F7 100%);
+	--ink:       #0F172A;
+	--ink-soft:  #334155;
+	--muted:     #64748B;
+	--line:      #E2E8F0;
+	--line-soft: #EEF1F6;
+	--surface:   #FFFFFF;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+	min-height: 100vh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 80px 24px 48px;
+	color: var(--ink);
+	font-family: "Inter", system-ui, -apple-system, sans-serif;
+	-webkit-font-smoothing: antialiased;
+	background:
+		radial-gradient(1000px 460px at 90% -10%, var(--brand-50) 0%, rgba(238, 242, 255, 0) 60%),
+		radial-gradient(900px 420px at 0% 110%, #F5F3FF 0%, rgba(245, 243, 255, 0) 55%),
+		#F7F8FC;
+}
+
+.grad {
+	background: var(--grad);
+	-webkit-background-clip: text;
+	background-clip: text;
+	-webkit-text-fill-color: transparent;
+}
+
+.container { width: 100%; max-width: 960px; }
+
+/* ---- Heading ---- */
+.auth-head { text-align: center; margin-bottom: 28px; }
+.auth-badge {
+	display: inline-block;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--brand-700);
+	background: var(--brand-50);
+	border: 1px solid var(--brand-100);
+	padding: 6px 14px;
+	border-radius: 999px;
+	margin-bottom: 16px;
+}
+.auth-head h1 {
+	font-family: "Plus Jakarta Sans", sans-serif;
+	font-size: clamp(26px, 4vw, 38px);
+	font-weight: 800;
+	letter-spacing: -1px;
+	line-height: 1.12;
+	color: var(--ink);
+}
+.auth-sub {
+	max-width: 520px;
+	margin: 14px auto 0;
+	font-size: 15.5px;
+	line-height: 1.6;
+	color: var(--muted);
+}
+
+/* ---- Card ---- */
+.contact-box {
+	display: grid;
+	grid-template-columns: 1.25fr 1fr;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: 24px;
+	overflow: hidden;
+	box-shadow: 0 24px 60px rgba(79, 70, 229, 0.12);
+}
+
+.contact-left { padding: 40px 44px; }
+.contact-right {
+	padding: 40px;
+	color: #fff;
+	background: linear-gradient(160deg, #312E81 0%, #4F46E5 55%, #6D28D9 100%);
+}
+
+.gradienttext {
+	margin-bottom: 28px;
+	font-family: "Plus Jakarta Sans", sans-serif;
+	font-size: 22px;
+	font-weight: 700;
+	letter-spacing: -0.3px;
+	background: var(--grad);
+	-webkit-background-clip: text;
+	background-clip: text;
+	-webkit-text-fill-color: transparent;
+}
+
+.input-group { display: flex; flex-direction: column; margin-bottom: 20px; }
+
+label {
+	margin-bottom: 7px;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--ink-soft);
+}
+
+input {
+	width: 100%;
+	height: 46px;
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	outline: none;
+	color: var(--ink);
+	padding: 0 14px;
+	font-size: 14.5px;
+	background: #FCFCFE;
+	transition: 0.18s ease;
+	font-family: "Inter", sans-serif;
+}
+input::placeholder { color: #94A3B8; }
+input:focus { border-color: var(--brand-400); background: #fff; box-shadow: 0 0 0 4px var(--brand-50); }
+
+.contact-left button {
+	width: 100%;
+	height: 50px;
+	border: none;
+	outline: none;
+	cursor: pointer;
+	color: #fff;
+	font-size: 15px;
+	font-weight: 600;
+	border-radius: 12px;
+	margin-top: 8px;
+	background: var(--brand-600);
+	box-shadow: 0 10px 24px rgba(79, 70, 229, 0.28);
+	transition: 0.18s ease;
+	font-family: "Inter", sans-serif;
+}
+.contact-left button:hover { background: var(--brand-700); transform: translateY(-1px); box-shadow: 0 14px 30px rgba(79, 70, 229, 0.36); }
+.contact-left button:active { transform: translateY(0); }
+
+/* ---- Right info panel ---- */
+.contact-right h3 {
+	margin-bottom: 18px;
+	font-family: "Plus Jakarta Sans", sans-serif;
+	font-weight: 700;
+	font-size: 22px;
+	letter-spacing: -0.3px;
+}
+.contact-right table { width: 100%; border-collapse: collapse; }
+.contact-right tr td { padding: 12px 0; font-size: 14.5px; vertical-align: top; }
+.contact-right tr td:first-child {
+	padding-right: 18px;
+	width: 78px;
+	color: rgba(255, 255, 255, 0.65);
+	font-weight: 500;
+}
+.contact-right tr + tr td { border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.contact-note {
+	margin-top: 26px;
+	font-size: 13px;
+	line-height: 1.6;
+	color: rgba(255, 255, 255, 0.7);
+}
+
+/* ---- Home button ---- */
+.gotohomebtn {
+	position: absolute;
+	top: 28px;
+	left: 28px;
+	height: 42px;
+	padding: 0 20px;
+	border-radius: 999px;
+	cursor: pointer;
+	border: 1px solid var(--line);
+	background: rgba(255, 255, 255, 0.8);
+	backdrop-filter: blur(8px);
+	color: var(--ink-soft);
+	font-size: 14px;
+	font-weight: 600;
+	transition: 0.18s ease;
+	font-family: "Inter", sans-serif;
+}
+.gotohomebtn:hover { border-color: var(--brand-400); color: var(--brand-600); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08); }
+
+@media (max-width: 760px) {
+	.contact-box { grid-template-columns: 1fr; }
+	.contact-left, .contact-right { padding: 32px 28px; }
+}

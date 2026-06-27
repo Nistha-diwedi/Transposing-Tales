@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About — Transposing Tales</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="styles/About.css">
+</head>
+
+<body>
+
+    <button class="gotohomebtn" onclick="gotohome()">← Home</button>
+
+    <header class="heading">
+        <span class="page-badge">✨ Our story</span>
+        <h1>About <span class="grad">Transposing Tales</span></h1>
+    </header>
+
+    <main class="container">
+        <section class="about">
+            <div class="about-image">
+                <img src="./images/logo1.jpg" alt="Transposing Tales">
+            </div>
+            <div class="about-content">
+                <h2>Where books become music</h2>
+                <p>Transposing Tales is a platform that elevates literature to the realm of mesmerizing
+                    songs. We redefine the reading experience, transforming ordinary books into symphonies
+                    of words and melodies. By fusing music with storytelling, readers embark on an immersive
+                    journey where every page becomes a captivating composition — enhancing engagement and
+                    making the transition from book to song an unforgettable odyssey of imagination and sound.</p>
+                <a href="index.html"><button class="read-more">Start creating</button></a>
+            </div>
+        </section>
+
+        <section class="features">
+            <article class="feature-card">
+                <div class="feature-icon">🎼</div>
+                <h3>Original lyrics</h3>
+                <p>AI composes fresh, story-aware lyrics from any book title in the language you choose.</p>
+            </article>
+            <article class="feature-card">
+                <div class="feature-icon">🎧</div>
+                <h3>Matched soundtrack</h3>
+                <p>Every piece is paired with an ambient track that fits the book's genre and mood.</p>
+            </article>
+            <article class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Instant results</h3>
+                <p>Type a title, hit generate, and watch a tale transpose into a song in seconds.</p>
+            </article>
+        </section>
+    </main>
+
+
+    <script>
+        function gotohome() {
+            window.location.href = "index.html";
+        }
+    </script>
+</body>
+
+</html>

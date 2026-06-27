@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="stylesheet" href="styles/newstyle.css">
+
+	<title>Transposing Tales — Turn books into songs</title>
+</head>
+
+<body onload="checklocals()">
+
+	<header class="topbar">
+		<div class="topbar-left">
+			<a href="index.html" class="brand">
+				<span class="brand-mark" aria-hidden="true">
+					<img src="spark.svg" alt="">
+				</span>
+				<span class="brand-name">Transposing Tales</span>
+			</a>
+		</div>
+
+		<nav class="topbar-middle">
+			<a href="index.html"><button class="nav-link is-active">Home</button></a>
+			<a href="About.html"><button class="nav-link">About</button></a>
+			<button class="nav-link">Pricing</button>
+			<button class="nav-link">Contact</button>
+			<button class="nav-link">Sales</button>
+		</nav>
+
+		<div class="topbar-right">
+			<a href="login.html"><button class='login-btn'>Log in</button></a>
+			<a href="login.html"><button class='signup-btn'>Sign up</button></a>
+		</div>
+	</header>
+
+
+	<main class="page">
+
+		<section class="hero">
+			<span class="hero-badge">✨ AI-powered storytelling</span>
+			<h1 class="hero-title">Transform any book into a <span class="grad">song</span></h1>
+			<p class="hero-subtitle">
+				Type a title and a language — we'll compose original lyrics from its story and play
+				the perfect ambient soundtrack to read along to.
+			</p>
+		</section>
+
+
+		<section class="app">
+
+			<aside class="panel side-panel">
+
+				<div class="yt_frame">
+					<div class="player-shell">
+						<iframe src="" id="ytIframe" frameborder="0" title="Ambient soundtrack"></iframe>
+						<div class="player-hint">
+							<span class="player-hint-icon">♪</span>
+							<span>Your ambient soundtrack will play here</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="searchhistory">
+					<center><h2>Generations</h2></center>
+					<div class="separator"></div>
+				</div>
+
+			</aside>
+
+
+			<section class="panel main-panel">
+
+				<div class="ai_input_box">
+					<input type="text" id="queryInput" placeholder="Try: Harry Potter — English">
+					<button type="submit" class="send" onclick="sendQuery()" title="Generate lyrics">
+						<img src="spark.svg" alt="Generate">
+					</button>
+				</div>
+
+				<div class="ai_output_box">
+					<div class="output-head">
+						<span class="output-dot"></span>
+						<span>Your lyrics</span>
+					</div>
+					<div class="response" id="responseOutput">
+						<div class="output-empty">
+							<div class="output-empty-icon">📖</div>
+							<p>Enter a book and a language above, then hit the spark to compose your lyrics.</p>
+						</div>
+					</div>
+				</div>
+
+			</section>
+
+		</section>
+
+	</main>
+
+
+
+	<script src="scripts/config.js"></script>
+	<script src="scripts/app.min.js"></script>
+
+</body>
+
+</html>

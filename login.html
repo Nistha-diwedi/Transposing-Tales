@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log in — Transposing Tales</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="styles/Contact.css">
+</head>
+
+<body>
+    <button class="gotohomebtn" onclick="gotohome()">← Home</button>
+
+    <div class="container">
+        <div class="auth-head">
+            <span class="auth-badge">✨ Welcome</span>
+            <h1>Create your free account <span class="grad">&amp; start composing</span></h1>
+            <p class="auth-sub">No credit card required. Sign in or sign up in seconds and turn your first book into a song.</p>
+        </div>
+
+        <div class="contact-box">
+            <div class="contact-left">
+                <h3 class="gradienttext">Log in to your account</h3>
+
+                <form id="loginForm">
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label>Name</label>
+                            <input required type="text" placeholder="Enter your name" name="name">
+                        </div>
+                        <div class="input-group">
+                            <label>Phone</label>
+                            <input required type="text" pattern="[0-9]{10}"
+                                oninput="this.value = this.value.slice(0, 10)"
+                                placeholder="Enter your 10-digit phone number" name="phone">
+                        </div>
+                        <div class="input-group">
+                            <label>Email</label>
+                            <input required type="email" pattern=".+@gmail\.com|.+@sharda\.ac\.in"
+                                placeholder="Enter your email" name="email">
+                        </div>
+                    </div>
+                    <button type="submit">Log in / Sign up</button>
+                </form>
+            </div>
+
+            <div class="contact-right">
+                <h3>Reach us</h3>
+                <table>
+                    <tr>
+                        <td>Email</td>
+                        <td>transposingtales@gmail.com</td>
+                    </tr>
+                    <tr>
+                        <td>Phone</td>
+                        <td>+1 012 345 6789</td>
+                    </tr>
+                    <tr>
+                        <td>Address</td>
+                        <td>Sharda University</td>
+                    </tr>
+                </table>
+                <p class="contact-note">We typically reply within one business day.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts/config.js"></script>
+    <script src="scripts/user.js"></script>
+    <script>
+        function gotohome() {
+            window.location.href = "index.html";
+        }
+    </script>
+</body>
+
+</html>
