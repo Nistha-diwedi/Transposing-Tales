@@ -182,6 +182,102 @@ function recordSearchHistory(query) {
 }
 
 
+// --- Gemini helpers -----------------------------------------------------
+// Pull displayable text out of a Gemini response. Tolerant of multi-part
+// responses, "thought" parts (Gemini 2.5) and minor shape differences — the
+// old code read only candidates[0].content.parts[0].text and threw (→ empty
+// → "Could not generate lyrics") whenever the shape differed slightly.
+function extractGeminiText(result) {
+  try {
+    const cands = result && result.candidates;
+    if (!cands || !cands.length) return '';
+    for (const cand of cands) {
+      const parts = cand && cand.content && cand.content.parts;
+      if (!parts) continue;
+      let out = '';
+      for (const p of parts) {
+        if (p && typeof p.text === 'string' && !p.thought) out += p.text;
+      }
+      if (out.trim()) return out.trim();
+    }
+    return '';
+  } catch (e) {
+    return '';
+  }
+}
+
+// Translate an empty/blocked response into a specific user-facing reason.
+function geminiFailureMessage(status, result) {
+  if (status === 429) {
+    return 'The lyrics model is busy right now (rate limit). Please wait a few seconds and try again.';
+  }
+  if (status >= 500) {
+    return 'The lyrics service is temporarily unavailable. Please try again in a moment.';
+  }
+  try {
+    if (result && result.promptFeedback && result.promptFeedback.blockReason) {
+      return 'This request was blocked by the content filter. Try a different book or rephrase it.';
+    }
+    const fr = result && result.candidates && result.candidates[0] && result.candidates[0].finishReason;
+    if (fr === 'SAFETY' || fr === 'RECITATION' || fr === 'PROHIBITED_CONTENT' || fr === 'BLOCKLIST') {
+      return 'This request was blocked by the content filter. Try a different book or rephrase it.';
+    }
+    if (fr === 'MAX_TOKENS') {
+      return 'The response was cut off — please try again.';
+    }
+  } catch (e) { /* fall through */ }
+  return 'Could not generate lyrics — please try again.';
+}
+
+// POST to the Gemini proxy with automatic retries on transient (429 / 5xx)
+// failures, which are the most common cause of intermittent empty results.
+async function callGemini(payload, attempts = 3) {
+  let resp = null;
+  for (let i = 0; i < attempts; i++) {
+    resp = await fetch(GEMINI_BASE + '/api/gemini', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    // Success or a permanent client error — return immediately.
+    if (resp.status !== 429 && resp.status < 500) return resp;
+    // Transient — back off briefly, then retry (skip the wait after the last try).
+    if (i < attempts - 1) {
+      await new Promise(r => setTimeout(r, 700 * (i + 1)));
+    }
+  }
+  return resp;
+}
+
+// Generation tuning: cap output length and disable "thinking" so the model
+// spends its token budget on the lyrics, not on hidden reasoning (a known
+// cause of empty MAX_TOKENS responses on Gemini 2.5).
+var GENERATION_CONFIG = { temperature: 0.95, maxOutputTokens: 2048, thinkingConfig: { thinkingBudget: 0 } };
+
+// --- UI loading helpers -------------------------------------------------
+// Toggle the spinner on the generate button (and block re-clicks while busy).
+function setComposerLoading(isLoading) {
+  const sendBtn = document.querySelector('.send');
+  if (sendBtn) {
+    sendBtn.classList.toggle('is-loading', isLoading);
+    sendBtn.disabled = isLoading;
+  }
+}
+
+// Show an animated "composing" spinner inside the lyrics output box.
+function showLyricsLoader() {
+  const out = document.getElementById('responseOutput');
+  if (out) {
+    out.innerHTML = '<div class="output-loading"><div class="spinner"></div><p>Composing your lyrics…</p></div>';
+  }
+}
+
+// Toggle the loading overlay on the soundtrack player.
+function setPlayerSearching(isSearching) {
+  const shell = document.querySelector('.player-shell');
+  if (shell) shell.classList.toggle('is-searching', isSearching);
+}
+
 async function sendQuery() {
   // const systemPromptInput = document.getElementById("systemPromptInput");
   const queryInput = document.getElementById("queryInput");
@@ -225,50 +321,47 @@ async function sendQuery() {
     console.error('Empty query');
   }
 
+  // Don't fire on an empty query — also avoids a confusing loading state.
+  if (searchvalue === '') {
+    return;
+  }
+
   // Save and show the current search in local generation history
-  if (searchHistoryDiv && searchvalue !== '') {
+  if (searchHistoryDiv) {
     addGenerationHistoryEntry(searchvalue);
   }
 
+  // Show loading feedback so the user knows generation is in progress
+  // and doesn't keep re-clicking.
+  setComposerLoading(true);
+  showLyricsLoader();
+
   try {
     // 1) Generate the content (lyrics) first
-    const genResp = await fetch(
-      GEMINI_BASE + "/api/gemini",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                { text: systemPrompt },
-                { text: query },
-              ],
-            },
+    const genResp = await callGemini({
+      contents: [
+        {
+          parts: [
+            { text: systemPrompt },
+            { text: query },
           ],
-        }),
-      }
-    );
+        },
+      ],
+      generationConfig: GENERATION_CONFIG,
+    });
 
-    const generationResult = await genResp.json();
-
-    // Parse generated text
-    let generatedText = '';
+    let generationResult = null;
     try {
-      if (generationResult && generationResult.candidates && generationResult.candidates[0]) {
-        generatedText = generationResult.candidates[0].content.parts[0].text || '';
-      }
+      generationResult = await genResp.json();
     } catch (e) {
-      console.error('Unexpected model response (generationResult):', generationResult);
-      generatedText = '';
+      console.error('Failed to parse generation response JSON:', e);
     }
 
+    let generatedText = extractGeminiText(generationResult);
+
     if (!generatedText) {
-      responseOutput.textContent = (genResp.status === 429)
-        ? 'The lyrics model is busy right now (rate limit). Please wait a few seconds and try again.'
-        : 'Could not generate lyrics — please try again.';
+      console.error('Empty/blocked generation response:', genResp.status, generationResult);
+      responseOutput.textContent = geminiFailureMessage(genResp.status, generationResult);
       return;
     }
 
@@ -279,37 +372,27 @@ async function sendQuery() {
     // 2) Now infer genre from the generated text (sequential)
     const genrePrompt = "Based on the text below, return the most accurate single-word genre or theme (one word only).\nText:\n" + generatedText;
 
-    const genreResp = await fetch(
-      GEMINI_BASE + "/api/gemini",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                { text: genrePrompt },
-              ],
-            },
+    const genreResp = await callGemini({
+      contents: [
+        {
+          parts: [
+            { text: genrePrompt },
           ],
-        }),
-      }
-    );
+        },
+      ],
+      generationConfig: GENERATION_CONFIG,
+    });
 
-    const genreResult2 = await genreResp.json();
-    let genreText = '';
+    let genreResult2 = null;
     try {
-      if (genreResult2 && genreResult2.candidates && genreResult2.candidates[0]) {
-        genreText = (genreResult2.candidates[0].content.parts[0].text || '').trim();
-      }
+      genreResult2 = await genreResp.json();
     } catch (e) {
-      console.error('Unexpected model response for genre:', genreResult2);
-      genreText = '';
+      console.error('Failed to parse genre response JSON:', e);
     }
+    const genreText = extractGeminiText(genreResult2);
 
     if (genreText) {
+      setPlayerSearching(true);
       searchYouTube(genreText);
     } else {
       console.warn('No genre produced by model; skipping YouTube search.');
@@ -318,6 +401,9 @@ async function sendQuery() {
   } catch (error) {
     console.error(error);
     responseOutput.textContent = "Error: Could not communicate with : Hyper_X_Gemini Model.";
+  } finally {
+    // Always restore the generate button, success or failure.
+    setComposerLoading(false);
   }
 }
 
@@ -327,6 +413,7 @@ function searchYouTube(genre) {
   const ytIframeEl = document.getElementById('ytIframe');
   if (!ytIframeEl) {
     console.error('YouTube iframe element not found.');
+    setPlayerSearching(false);
     return;
   }
 
@@ -338,22 +425,29 @@ function searchYouTube(genre) {
     .then(data => {
       if (!data || !data.items || data.items.length === 0) {
         console.warn('No YouTube results for genre:', genre);
+        setPlayerSearching(false);
         return;
       }
 
       const videoId = data.items[0].id.videoId;
       if (!videoId) {
         console.warn('No videoId found in first YouTube result:', data.items[0]);
+        setPlayerSearching(false);
         return;
       }
 
+      // Hide the player loading overlay once the video frame has loaded.
+      ytIframeEl.onload = () => setPlayerSearching(false);
       // Set iframe attributes to allow autoplay. Most browsers require muted autoplay.
       ytIframeEl.setAttribute('allow', 'autoplay; encrypted-media');
-      // Use autoplay=1 and mute=1 to increase chance the video will start automatically.
-      ytIframeEl.src = `https://www.youtube.com/embed/${videoId}?rel=0&showinfo=0&autoplay=1&mute=1`;
+      // Use the privacy-enhanced "no-cookie" domain, which serves the embed
+      // without the pre-roll advertising shown on the standard youtube.com player.
+      // autoplay=1 + mute=1 lets the soundtrack start automatically in most browsers.
+      ytIframeEl.src = `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&showinfo=0&autoplay=1&mute=1`;
     })
     .catch(error => {
       console.error('Error fetching YouTube data:', error);
+      setPlayerSearching(false);
     });
 }
 
